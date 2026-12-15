@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harnais Code · suivi</title>
+<style>
+:root {
+  --fond: #f6f5f1; --carte: #ffffff; --trait: #dedbd2; --texte: #1d1c19; --doux: #6b675e;
+  --accent: #1f5f4a; --accent-fond: #e3efe9; --alerte: #9a3b12; --alerte-fond: #fbe9df;
+  --attente: #7a5a00; --attente-fond: #fbf1cf; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #151513; --carte: #1f1e1b; --trait: #36342e; --texte: #ecebe6; --doux: #a09c91;
+    --accent: #7fcfb0; --accent-fond: #1c3229; --alerte: #f0a07a; --alerte-fond: #3a2217;
+    --attente: #e8c75a; --attente-fond: #33290c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--carte); border-bottom: 1px solid var(--trait);
+  padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+header h1 { font-size: 15px; margin: 0 auto 0 0; letter-spacing: .02em; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; } }
+.col { display: grid; gap: 16px; }
+section { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 14px 16px; }
+section.valider { border-color: var(--attente); box-shadow: 0 0 0 3px var(--attente-fond); }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--doux); margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 0 0 4px; }
+p { margin: 0 0 8px; }
+.doux { color: var(--doux); }
+.petit { font-size: 13px; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { border: 1px solid var(--trait); background: var(--carte); border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+button.principal { background: var(--accent); border-color: var(--accent); color: var(--carte); font-weight: 600; }
+button.actif { background: var(--accent-fond); border-color: var(--accent); }
+button.refus.actif { background: var(--alerte-fond); border-color: var(--alerte); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+select, textarea, input { border: 1px solid var(--trait); background: var(--fond); border-radius: 7px; padding: 6px 8px; max-width: 100%; }
+textarea { width: 100%; min-height: 60px; resize: vertical; }
+.pastille { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--trait); color: var(--doux); white-space: nowrap; }
+.pastille.ok { color: var(--accent); border-color: var(--accent); background: var(--accent-fond); }
+.pastille.ko { color: var(--alerte); border-color: var(--alerte); background: var(--alerte-fond); }
+.pastille.cours { color: var(--attente); border-color: var(--attente); background: var(--attente-fond); }
+.etapes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.etapes li { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--trait); color: var(--doux); font-size: 13px; }
+.etapes li.faite { color: var(--accent); border-color: var(--accent); }
+.etapes li.courante { background: var(--accent); border-color: var(--accent); color: var(--carte); font-weight: 600; }
+.ligne { border-top: 1px solid var(--trait); padding: 10px 0; }
+.ligne:first-of-type { border-top: 0; padding-top: 0; }
+.tete { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tete .id { font-family: var(--mono); font-size: 13px; color: var(--doux); }
+.tete .titre { font-weight: 600; flex: 1 1 200px; }
+.gwt { margin: 4px 0 0; font-size: 14px; }
+.gwt b { color: var(--doux); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.actions input { flex: 1 1 180px; }
+.option { display: block; width: 100%; text-align: left; margin-top: 8px; }
+.option small { display: block; color: var(--doux); }
+.carte { margin-top: 12px; }
+.carte iframe { width: 100%; height: 340px; border: 1px solid var(--trait); border-radius: 8px; background: #fff; display: block; }
+.carte a { color: var(--accent); display: inline-block; margin-top: 4px; }
+details { margin-top: 6px; }
+summary { cursor: pointer; color: var(--doux); font-size: 13px; }
+pre { font: 12px/1.4 var(--mono); background: var(--fond); border: 1px solid var(--trait); border-radius: 7px; padding: 8px; overflow: auto; max-height: 260px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; }
+.grille { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.grille select { width: 100%; min-width: 0; }
+.journal { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow: auto; font-size: 13px; }
+.journal li { padding: 4px 0; border-top: 1px solid var(--trait); }
+.journal li:first-child { border-top: 0; }
+.journal time { font-family: var(--mono); color: var(--doux); margin-right: 6px; }
+#connexion { max-width: 360px; margin: 12vh auto; }
+#message { color: var(--alerte); min-height: 1.4em; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Harnais Code</h1>
+  <select id="runs" aria-label="Run affiché" hidden></select>
+  <span id="phase" class="pastille" hidden></span>
+  <button id="pause" hidden></button>
+</header>
+
+<div id="connexion" hidden>
+  <section>
+    <h2>Accès</h2>
+    <p class="petit doux">Le code se trouve dans le fichier <code>.acces</code> du dossier des runs, sur la machine qui fait tourner le harnais.</p>
+    <form id="formulaire">
+      <p><input id="code" type="password" autocomplete="current-password" aria-label="Code d'accès" placeholder="Code d'accès" style="width:100%"></p>
+      <button class="principal" type="submit">Entrer</button>
+      <p id="message" class="petit" role="alert"></p>
+    </form>
+  </section>
+</div>
+
+<main id="page" hidden>
+  <div class="col">
+    <section id="valider" class="valider" hidden><h2>À valider</h2><div id="demandes"></div></section>
+    <section><h2>Avancement</h2><ul id="etapes" class="etapes"></ul><p id="pile" class="petit doux" style="margin-top:10px"></p></section>
+    <section><h2>Lots</h2><div id="lots"></div></section>
+    <section><h2>Scénarios</h2><div id="scenarios"></div></section>
+    <section id="bloc-recette" hidden><h2>Recette</h2><div id="recette"></div></section>
+  </div>
+  <div class="col">
+    <section>
+      <h2>Réglages</h2>
+      <div class="grille" id="modeles"></div>
+      <p class="petit doux" style="margin-top:10px">Un changement de modèle s'applique au prochain agent lancé.</p>
+      <div class="grille" style="margin-top:6px">
+        <label for="autonomie">Autonomie</label>
+        <select id="autonomie">
+          <option value="totale">Totale : sans réponse, le choix recommandé s'applique</option>
+          <option value="validee">Validée : le harnais attend ma réponse</option>
+        </select>
+      </div>
+    </section>
+    <section>
+      <h2>Consigne au harnais</h2>
+      <textarea id="consigne" aria-label="Consigne" placeholder="Lue au prochain point de contrôle, entre deux lots."></textarea>
+      <div class="actions"><button id="envoyer">Envoyer</button><span id="accuse" class="petit doux"></span></div>
+      <p class="petit doux" style="margin-top:8px">Une consigne ne peut pas autoriser un envoi de code, un déploiement ou une dépense : cela se demande dans la session Claude.</p>
+    </section>
+    <section><h2>Décisions prises</h2><div id="decisions" class="petit"></div></section>
+    <section><h2>Journal</h2><ul id="journal" class="journal"></ul></section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const PHASES = ["cadrage", "challenge", "exigences", "ux", "structure", "direction", "prototype", "architecture", "construction", "recette", "validation", "terminé"];
+const DESIGN = ["ux", "structure", "direction", "prototype"];
+const ROLES = { cadreur: "Cadreur", challenger: "Challenger", designer: "Designer", architecte: "Architecte", developpeur: "Développeur", relecteur: "Relecteur" };
+let slug = decodeURIComponent(location.hash.slice(1)), donnees = null, cleDemandes = null, tour = 0, saisie = {};
+
+function el(balise, attributs, ...enfants) {
+  const n = document.createElement(balise);
+  for (const [k, v] of Object.entries(attributs || {})) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, ""); else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const e of enfants) if (e != null) n.append(e.nodeType ? e : document.createTextNode(String(e)));
+  return n;
+}
+const vus = {};
+function change(cle, valeur) { const s = slug + "|" + JSON.stringify(valeur); if (vus[cle] === s) return false; vus[cle] = s; return true; }
+function vider(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+
+async function api(chemin, corps) {
+  const r = await fetch(chemin, corps ? { method: "POST", headers: { "Content-Type": "application/json", "X-Harnais": "1" },
+    body: JSON.stringify(corps), credentials: "same-origin" } : { credentials: "same-origin" });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && chemin !== "/api/connexion") { montrerConnexion(); throw new Error("connexion requise"); }
+  if (!r.ok) throw new Error(d.erreur || "erreur " + r.status);
+  return d;
+}
+function montrerConnexion() { $("connexion").hidden = false; $("page").hidden = true; for (const i of ["runs", "phase", "pause"]) $(i).hidden = true; }
+
+$("formulaire").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("message").textContent = "";
+  try { await api("/api/connexion", { code: $("code").value }); $("code").value = ""; $("connexion").hidden = true; tour = 0; boucle(); }
+  catch (e) { $("message").textContent = e.message; }
+});
+
+function pastille(texte, genre) { return el("span", { class: "pastille " + (genre || "") }, texte); }
+function genreStatut(s) {
+  if (["vérifié", "validé", "prouvé"].includes(s)) return "ok";
+  if (["échec", "refusé", "non prouvé"].includes(s)) return "ko";
+  if (["en cours", "proposé"].includes(s)) return "cours";
+  return "";
+}
+function sortie(titre, texte) { return texte ? el("details", {}, el("summary", {}, titre), el("pre", {}, texte)) : null; }
+
+function afficherRuns(runs) {
+  const s = $("runs");
+  if (!slug || !runs.some((r) => r.slug === slug)) { slug = runs.length ? runs[0].slug : ""; history.replaceState(null, "", "#" + encodeURIComponent(slug)); }
+  if (document.activeElement === s) return;
+  vider(s);
+  for (const r of runs) s.append(el("option", { value: r.slug, selected: r.slug === slug },
+    (r.attente ? "● " : "") + (r.titre || r.slug) + " · " + r.phase));
+  s.hidden = runs.length === 0;
+}
+$("runs").addEventListener("change", (ev) => { slug = ev.target.value; history.replaceState(null, "", "#" + encodeURIComponent(slug)); cleDemandes = null; saisie = {}; boucle(true); });
+
+function afficherDemandes(d) {
+  const ouvertes = d.demandes.filter((x) => !x.reponse);
+  const cle = slug + ":" + ouvertes.map((x) => x.id).join(",");
+  $("valider").hidden = ouvertes.length === 0;
+  document.title = (ouvertes.length ? "(" + ouvertes.length + ") " : "") + "Harnais Code · suivi";
+  if (cle === cleDemandes) return;
+  cleDemandes = cle;
+  const zone = vider($("demandes"));
+  for (const dem of ouvertes) zone.append(dem.type === "choix" ? blocChoix(dem) : blocScenarios(dem));
+}
+
+function blocChoix(dem) {
+  const commentaire = el("textarea", { "aria-label": "Commentaire", placeholder: "Commentaire (facultatif)" });
+  const bloc = el("div", { class: "ligne" }, el("h3", {}, dem.titre), el("p", {}, dem.question),
+    dem.contexte ? el("details", {}, el("summary", {}, "Voir le détail"), el("pre", {}, dem.contexte)) : null);
+  dem.options.forEach((o, i) => {
+    const url = o.apercu ? "/fichier/" + encodeURIComponent(slug) + "/" + o.apercu : null;
+    bloc.append(el("div", { class: "carte" },
+      url ? el("iframe", { src: url, title: "Aperçu : " + o.libelle }) : null,
+      url ? el("a", { href: url, target: "_blank", rel: "noopener", class: "petit" }, "Ouvrir en grand") : null,
+      el("button", { class: "option" + (i === dem.recommande ? " actif" : ""),
+        onclick: () => envoyerReponse(bloc, { id: dem.id, choix: i, commentaire: commentaire.value }) },
+        o.libelle + (i === dem.recommande ? " (recommandé)" : ""), el("small", {}, o.description))));
+  });
+  bloc.append(el("div", { class: "actions" }, commentaire));
+  return bloc;
+}
+
+function blocScenarios(dem) {
+  const etat = saisie[dem.id] = saisie[dem.id] || { decisions: {}, ajouts: [] };
+  const bloc = el("div", {}, el("h3", {}, dem.titre), el("p", {}, dem.question),
+    dem.contexte ? el("details", { open: true }, el("summary", {}, "Avis du challenger"), el("pre", {}, dem.contexte)) : null);
+  for (const s of dem.scenarios) {
+    const dec = etat.decisions[s.id] = etat.decisions[s.id] || { decision: "valide", commentaire: "" };
+    const oui = el("button", { class: "actif" }, "Valider"), non = el("button", { class: "refus" }, "Refuser");
+    const note = el("input", { type: "text", "aria-label": "Remarque sur " + s.id, placeholder: "Remarque ou correction (facultatif)" });
+    const choisir = (v) => { dec.decision = v; oui.classList.toggle("actif", v === "valide"); non.classList.toggle("actif", v === "refuse"); };
+    oui.addEventListener("click", () => choisir("valide")); non.addEventListener("click", () => choisir("refuse"));
+    note.addEventListener("input", () => { dec.commentaire = note.value; });
+    bloc.append(el("div", { class: "ligne" },
+      el("div", { class: "tete" }, el("span", { class: "id" }, s.id), el("span", { class: "titre" }, s.titre),
+        pastille(s.priorite, s.priorite === "indispensable" ? "cours" : "")),
+      el("p", { class: "gwt" }, el("b", {}, "Étant donné "), s.etant_donne, el("br"), el("b", {}, "Quand "), s.quand, el("br"), el("b", {}, "Alors "), s.alors),
+      el("div", { class: "actions" }, oui, non, note)));
+  }
+  const ajout = el("textarea", { "aria-label": "Scénario manquant", placeholder: "Un scénario manque ? Décrivez-le ici (un par ligne)." });
+  const global = el("textarea", { "aria-label": "Commentaire général", placeholder: "Commentaire général (facultatif)" });
+  bloc.append(el("div", { class: "ligne" }, ajout, el("div", { style: "height:8px" }), global,
+    el("div", { class: "actions" }, el("button", { class: "principal", onclick: () => envoyerReponse(bloc, {
+      id: dem.id, decisions: etat.decisions, commentaire: global.value,
+      ajouts: ajout.value.split("\n").map((x) => x.trim()).filter(Boolean) }) }, "Envoyer ma réponse"))));
+  return bloc;
+}
+
+async function envoyerReponse(bloc, corps) {
+  for (const b of bloc.querySelectorAll("button")) b.disabled = true;
+  try { await api("/api/reponse", Object.assign({ slug }, corps)); cleDemandes = null; boucle(true); }
+  catch (e) { for (const b of bloc.querySelectorAll("button")) b.disabled = false; alert(e.message); }
+}
+
+function afficher(d) {
+  const e = d.etat;
+  $("phase").hidden = false; $("phase").textContent = e.termine ? "terminé" : "phase : " + e.phase;
+  $("phase").className = "pastille " + (e.termine ? "ok" : "cours");
+  $("pause").hidden = !!e.termine; $("pause").textContent = d.reglages.pause ? "Reprendre" : "Mettre en pause";
+  $("pause").className = d.reglages.pause ? "principal" : "";
+  afficherDemandes(d);
+
+  const rang = (PHASES.filter((p) => e.interface !== false || !DESIGN.includes(p))).indexOf(e.phase);
+  const phases = PHASES.filter((p) => e.interface !== false || !DESIGN.includes(p));
+  if (change("etapes", [e.phase, e.termine, e.interface])) { const etapes = vider($("etapes")); phases.forEach((p, i) => etapes.append(el("li", { class: i < rang || e.termine ? "faite" : i === rang ? "courante" : "",
+    "aria-current": i === rang ? "step" : null }, p))); }
+  $("pile").textContent = e.pile ? "Pile technique : " + e.pile : "";
+
+  if (change("lots", e.lots)) {
+  const lots = vider($("lots"));
+  if (!e.lots.length) lots.append(el("p", { class: "doux petit" }, "Le plan n'est pas encore écrit."));
+  for (const l of e.lots) lots.append(el("div", { class: "ligne" },
+    el("div", { class: "tete" }, el("span", { class: "id" }, l.id), el("span", { class: "titre" }, l.titre),
+      pastille(l.type), l.risque === "haut" ? pastille("risque haut", "ko") : null, pastille(l.statut, genreStatut(l.statut))),
+    el("p", { class: "petit doux", style: "margin:4px 0 0" }, "Scénarios : " + (l.scenarios.join(", ") || "aucun") +
+      (l.tours ? " · " + l.tours + " vérification" + (l.tours > 1 ? "s" : "") : "") + (l.duree != null ? " · " + l.duree + " s" : "")),
+    sortie("$ " + l.verifier, l.sortie)));
+  }
+
+  if (change("scenarios", e.scenarios)) {
+  const sc = vider($("scenarios"));
+  if (!e.scenarios.length) sc.append(el("p", { class: "doux petit" }, "Le cadrage n'a pas encore produit de scénarios."));
+  for (const s of e.scenarios) sc.append(el("div", { class: "ligne" },
+    el("div", { class: "tete" }, el("span", { class: "id" }, s.id), el("span", { class: "titre" }, s.titre),
+      pastille(s.priorite), pastille(s.statut, genreStatut(s.statut))),
+    el("p", { class: "gwt" }, el("b", {}, "Étant donné "), s.etant_donne, el("br"), el("b", {}, "Quand "), s.quand, el("br"), el("b", {}, "Alors "), s.alors),
+    s.commentaire ? el("p", { class: "petit doux" }, "Remarque : " + s.commentaire) : null,
+    s.preuve ? sortie("Preuve : $ " + s.preuve.commande, s.preuve.sortie || "(aucune sortie)") : null));
+  }
+
+  $("bloc-recette").hidden = !e.recette;
+  if (e.recette && change("recette", e.recette)) vider($("recette")).append(pastille(e.recette.ok ? "réussie" : "en échec", e.recette.ok ? "ok" : "ko"),
+    sortie("$ " + e.recette.commande, e.recette.sortie) || "");
+
+  const m = $("modeles");
+  if (!m.contains(document.activeElement) && change("modeles", d.reglages.modeles)) {
+    vider(m);
+    for (const role of d.roles) {
+      const s = el("select", { id: "modele-" + role, onchange: (ev) => regler({ modeles: { [role]: ev.target.value } }) });
+      for (const x of d.choix_modeles) s.append(el("option", { value: x, selected: d.reglages.modeles[role] === x }, x));
+      m.append(el("label", { for: "modele-" + role }, ROLES[role] || role), s);
+    }
+  }
+  if (document.activeElement !== $("autonomie")) $("autonomie").value = d.reglages.autonomie;
+
+  const faites = d.demandes.filter((x) => x.reponse);
+  if (change("decisions", faites)) {
+  const dec = vider($("decisions"));
+  if (!faites.length) dec.append(el("p", { class: "doux" }, "Aucune pour l'instant."));
+  for (const x of faites) {
+    const r = x.reponse, qui = r.par === "défaut" ? "par défaut, sans réponse" : "par vous";
+    let quoi;
+    if (x.type === "choix") quoi = x.options[Number.isInteger(r.choix) ? r.choix : x.recommande].libelle;
+    else { const n = Object.values(r.decisions || {}).filter((v) => v.decision === "refuse").length;
+      quoi = "validés " + (x.scenarios.length - n) + ", refusés " + n + ", ajoutés " + (r.ajouts || []).length; }
+    dec.append(el("div", { class: "ligne" }, el("b", {}, x.titre + " : "), quoi, el("span", { class: "doux" }, " (" + qui + ")")));
+  }
+  }
+
+  if (change("journal", d.journal.length)) {
+  const j = vider($("journal"));
+  for (const l of d.journal.slice().reverse()) j.append(el("li", {}, el("time", {}, (l.t || "").slice(11, 19)), l.texte));
+  }
+}
+
+async function regler(corps) { try { await api("/api/reglages", Object.assign({ slug }, corps)); boucle(true); } catch (e) { alert(e.message); } }
+$("autonomie").addEventListener("change", (ev) => regler({ autonomie: ev.target.value }));
+$("pause").addEventListener("click", () => donnees && regler({ pause: !donnees.reglages.pause }));
+$("envoyer").addEventListener("click", async () => {
+  const t = $("consigne").value.trim(); if (!t) return;
+  try { await api("/api/consigne", { slug, texte: t }); $("consigne").value = ""; $("accuse").textContent = "Envoyée, lue au prochain point de contrôle."; }
+  catch (e) { $("accuse").textContent = e.message; }
+});
+
+let minuteur = null;
+async function boucle(maintenant) {
+  clearTimeout(minuteur);
+  try {
+    if (maintenant || tour % 5 === 0) afficherRuns((await api("/api/runs")).runs);
+    tour++;
+    if (slug) { donnees = await api("/api/run?slug=" + encodeURIComponent(slug)); afficher(donnees); $("page").hidden = false; $("connexion").hidden = true; }
+    else { $("page").hidden = true; $("phase").hidden = false; $("phase").textContent = "aucun run pour l'instant"; }
+  } catch (e) { /* connexion requise ou coupure : on réessaie */ }
+  if ($("connexion").hidden) minuteur = setTimeout(boucle, document.hidden ? 8000 : 2000);
+}
+boucle();
+</script>
+</body>
+</html>
