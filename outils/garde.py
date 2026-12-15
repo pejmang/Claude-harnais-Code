@@ -8,7 +8,8 @@ standard ; code 0 pour laisser passer, code 2 et une raison sur la sortie d'erre
 
 Écriture : autorisée seulement sous une racine, jamais sous un chemin protégé. Les chemins relatifs
 sont résolus depuis le dossier de travail de l'appel.
-Commandes : refus des envois, déploiements, appels à un cloud et installations globales les plus courants.
+Commandes : refus des envois, déploiements, appels à un cloud, installations globales et commandes git qui modifient
+le dépôt les plus courants. Lire le dépôt (status, diff, log, show) reste permis.
 C'est un filet, pas un bac à sable : une commande déguisée peut passer.
 """
 
@@ -20,8 +21,12 @@ import sys
 
 ECRITURE = ("Write", "Edit", "NotebookEdit")
 VENV = re.compile(r"(^|[\s/])\.?venv/")
+GIT = r"\bgit(?:\s+(?:-[Cc]\s+(?:\"[^\"]*\"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*\s+"
 INTERDITS = (
-    (r"\bgit\s+(push|remote\s+(add|set-url))\b", "pousser du code"),
+    (GIT + r"(push|remote\s+(add|set-url))\b", "pousser du code"),
+    (GIT + r"(commit|reset|checkout|switch|restore|clean|rebase|merge|cherry-pick|revert|am|rm|mv|update-ref|filter-branch"
+     r"|stash(?!\s+(list|show)\b)|branch\s+(-[dDmMfcC]|--(delete|move|force|copy))|worktree\s+(add|remove|move|prune))(?![\w-])",
+     "modifier le dépôt git (les commits sont faits par l'orchestrateur)"),
     (r"\bgh\s+(pr|release|repo|issue|api|workflow|gist|secret)\b", "agir sur GitHub"),
     (r"\b(ssh|scp|sftp|rsync|ftp|nc|telnet)\s", "se connecter à une autre machine"),
     (r"\b(mail|sendmail|mutt|msmtp)\s", "envoyer un message"),

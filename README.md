@@ -88,7 +88,7 @@ Dans les deux cas le code d'accès est demandé, et cinq erreurs bloquent les es
 ### État des essais
 
 - Deux projets ont été menés jusqu'au bout avec de vrais agents : une réservation de salles et un éditeur d'ontologie. L'étape Références a été ajoutée après eux : son script est testé, mais elle n'a pas encore servi dans un run complet.
-- Défauts connus : le plafond de quatre scénarios indispensables n'est pas contrôlé par script ; les consignes du site sont effacées à la première lecture ; le garde ne bloque pas les commandes git qui modifient le dépôt local, comme `git stash`.
+- Trois défauts trouvés pendant ces essais ont été corrigés ensuite, avec un test chacun : plafond de quatre scénarios indispensables contrôlé par script, consignes du site conservées tant qu'elles ne sont pas traitées, commandes git qui modifient le dépôt refusées aux agents.
 
 ## Harnais voisin
 

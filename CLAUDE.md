@@ -15,7 +15,7 @@ Un besoin traverse le cycle complet d'un projet, mené par trois équipes d'agen
 - Ne pas modifier `.claude/`, `CLAUDE.md`, `outils/` ni les réglages pendant un run. Seul `outils/suivi.py` écrit dans `suivi/`.
 - Le code du projet reste dans `projet/`. Dépendances installées dans ce dossier, aucune installation globale.
 - Aucun secret ni donnée réelle dans un fichier : variables d'environnement documentées dans `.env.example`, données synthétiques.
-- Commits locaux seulement, sans mention de Claude ni co-auteur.
+- Commits locaux seulement, faits par l'orchestrateur après vérification, sans mention de Claude ni co-auteur. Un agent lit le dépôt git mais ne le modifie pas.
 - N'utiliser aucun skill ni plugin extérieur.
 
 ## Vérité

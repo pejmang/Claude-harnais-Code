@@ -25,7 +25,7 @@ Lis le besoin indiqué. Si la consigne donne `00-reference-visuelle.md` et le do
 Règles :
 - `interface` vaut `true` si une personne se sert du projet à travers des écrans (site, application), `false` pour une API, un outil en ligne de commande, une bibliothèque ou un traitement.
 - Un scénario décrit un comportement observable de l'extérieur, vérifiable par un test automatique sans réseau ni compte. Pas de technique imposée, pas de nom de bibliothèque.
-- `priorite` vaut `indispensable` (sans lui le projet ne sert à rien) ou `souhaitable`. Quatre indispensables au plus.
+- `priorite` vaut `indispensable` (sans lui le projet ne sert à rien) ou `souhaitable`. Quatre indispensables au plus, contrôlé par script : si un cinquième s'impose, en passer un en `souhaitable` ou réunir deux scénarios du même parcours.
 - Un scénario au moins couvre un cas d'erreur ou de limite.
 - Chaque champ tient en une phrase.
 

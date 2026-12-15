@@ -156,11 +156,19 @@ class TestSuivi(Base):
         self.assertEqual((code, json.loads(out)["libelle"]), (0, "Postgres"))
         self.assertEqual(lancer("demander", self.run, "choix", "--titre", "x", "--question", "y", "--option", "seule")[0], 2)
 
-    def test_point_consignes_lues_une_fois_et_pause(self):
+    def test_point_garde_les_consignes_jusqu_a_traitement_et_pause(self):
         (self.run / "suivi" / "messages.jsonl").write_text(json.dumps({"t": "x", "texte": "plus simple"}) + "\n")
         code, out, _ = lancer("point", self.run)
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["consignes"][0]["texte"], "plus simple")
+        self.assertEqual(json.loads(lancer("point", self.run)[1])["consignes"][0]["n"], 1)
+        with (self.run / "suivi" / "messages.jsonl").open("a") as f:
+            f.write(json.dumps({"t": "y", "texte": "en bleu"}) + "\n")
+        self.assertEqual(lancer("traitee", self.run, "3")[0], 2)
+        self.assertEqual(lancer("traitee", self.run, "1")[0], 0)
+        self.assertEqual([c["texte"] for c in json.loads(lancer("point", self.run)[1])["consignes"]], ["en bleu"])
+        self.assertEqual(lancer("traitee", self.run, "1")[0], 2)
+        self.assertEqual(lancer("traitee", self.run, "2")[0], 0)
         self.assertEqual(json.loads(lancer("point", self.run)[1])["consignes"], [])
         r = self.run / "suivi" / "reglages.json"
         d = json.loads(r.read_text())
@@ -320,6 +328,23 @@ class TestServeur(Base):
 
 
 class TestGardeEtInstalleur(unittest.TestCase):
+    def test_quatre_indispensables_au_plus(self):
+        def lot(n):
+            return {"scenarios": [dict(SCENARIOS["scenarios"][0], id="S%d" % i) for i in range(1, n + 1)]}
+        self.assertEqual(len(suivi.valider_scenarios(lot(4))), 4)
+        with self.assertRaisesRegex(suivi.Invalide, "5 scénarios indispensables"):
+            suivi.valider_scenarios(lot(5))
+
+    def test_garde_git_lecture_oui_modification_non(self):
+        for c in ("git stash", "git stash pop", "cd projet && git reset --hard", "git -C runs/a/projet commit -m x",
+                  "git checkout -- .", "git clean -fd", "git branch -D x", "git -c user.name=x commit -m y",
+                  "git --no-pager restore a", 'git -C "un dossier" stash'):
+            self.assertIn("modifier le dépôt git", garde.refus_commande(c) or "", c)
+        self.assertEqual(garde.refus_commande("git -C projet push origin main"), "pousser du code")
+        for c in ("git status --short", "git diff HEAD", "git -C projet log --oneline", "git show HEAD:a.py", "git stash list",
+                  "git branch", "git merge-base a b", "git diff -- src/commit.py"):
+            self.assertIsNone(garde.refus_commande(c), c)
+
     def test_garde(self):
         self.assertEqual(garde.refus_commande("git push origin main"), "pousser du code")
         self.assertIsNone(garde.refus_commande("python3 -m unittest"))

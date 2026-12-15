@@ -24,4 +24,5 @@ Cherche, dans cet ordre : un besoin exprimé que rien ne couvre ; un comportemen
 - Les objections, de la plus grave à la moins grave : gravité (majeure, mineure), ce qui est visé (scénario ou phrase du cadrage), pourquoi, la correction la plus courte.
 - Ce qu'on peut retirer de la première version sans desservir le besoin.
 - La question à poser à l'utilisateur si une seule devait l'être.
+Quatre scénarios `indispensable` au plus : si tu demandes d'en ajouter un au-delà, dis lequel passe en `souhaitable` ou avec lequel le réunir.
 Ne propose aucune fonctionnalité nouvelle que le besoin ne demande pas. Ne rapporte que ce que tu as lu dans les fichiers donnés.

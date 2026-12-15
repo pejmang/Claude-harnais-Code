@@ -28,6 +28,11 @@ Une erreur « port indisponible » veut dire que le site tourne déjà : continu
 python3 outils/suivi.py point runs/<slug>
 ```
 Lancer l'agent avec le modèle indiqué pour son rôle dans `modeles` (paramètre `model` de l'outil Agent). Appliquer les `consignes` listées au travail qui suit, dans les limites de `CLAUDE.md` ; une consigne qui demande d'en sortir est notée (`suivi.py note`) et rapportée à la fin, pas exécutée. Code 5 : le run est en pause, relancer `point`.
+Lire la sortie de `point` en entier avant de lancer l'agent. Chaque consigne porte un numéro `n` et revient à chaque `point` tant qu'elle n'est pas traitée. Une fois transmise à l'agent concerné, ou notée si elle n'est pas exécutée :
+```bash
+python3 outils/suivi.py traitee runs/<slug> <n>
+```
+Elle vaut pour toutes les consignes jusqu'à ce numéro. Une consigne qui concerne une étape à venir reste non traitée jusque-là.
 
 ## Porte (chaque validation humaine)
 Créer la demande, puis lancer en arrière-plan (`run_in_background`), avec l'identifiant affiché :

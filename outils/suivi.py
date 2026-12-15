@@ -18,7 +18,8 @@ Le site (`serveur.py`) n'écrit que `suivi/reponses/`, `suivi/reglages.json` et 
     suivi.py demander RUN choix --titre T --question Q --option "Libellé::conséquence[::aperçu.html]" ...
                                   [--recommande N] [--contexte-fichier F]
     suivi.py attendre RUN ID [--delai-min N]
-    suivi.py point RUN                                réglages, consignes non lues ; attend pendant une pause
+    suivi.py point RUN                                réglages, consignes à traiter ; attend pendant une pause
+    suivi.py traitee RUN N                            les consignes jusqu'au numéro N sont traitées, `point` ne les rend plus
     suivi.py etat RUN                                 où reprendre
     suivi.py terminer RUN
 
@@ -54,6 +55,7 @@ AUTONOMIES = ("totale", "validee")
 TYPES_LOT = ("code", "infra", "ci", "doc")
 OUTILS = ("git", "python3", "node", "npm", "bun", "docker", "terraform", "tofu", "actionlint", "make", "go", "cargo")
 MAX_SCENARIOS, MAX_LOTS, MAX_TOURS = 12, 8, 3
+MAX_INDISPENSABLES = 4
 DELAI_COMMANDE = 600
 DELAI_DEFAUT = {"totale": 10, "validee": 720}
 QUEUE = 3000
@@ -169,8 +171,12 @@ def valider_scenarios(brut):
         if item["priorite"] not in ("indispensable", "souhaitable"):
             erreurs.append("%s : priorite doit valoir indispensable ou souhaitable" % ou)
         sortie.append(item)
-    if not any(s["priorite"] == "indispensable" for s in sortie):
+    indispensables = [s["id"] for s in sortie if s["priorite"] == "indispensable"]
+    if not indispensables:
         erreurs.append("scenarios.json : aucun scénario indispensable")
+    if len(indispensables) > MAX_INDISPENSABLES:
+        erreurs.append("scenarios.json : %d scénarios indispensables (%s), %d au plus : en passer en souhaitable ou en réunir"
+                       % (len(indispensables), ", ".join(indispensables), MAX_INDISPENSABLES))
     if erreurs:
         raise Invalide("\n".join(erreurs))
     return sortie
@@ -556,6 +562,23 @@ def c_attendre(o):
         time.sleep(o.pas)
 
 
+def consignes(run):
+    """Les lignes reçues du site et le nombre de celles déjà traitées."""
+    p, lus = Path(run) / "suivi" / "messages.jsonl", Path(run) / "suivi" / "messages.lus"
+    lignes = [x for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
+    return lignes, int(lus.read_text()) if lus.exists() else 0
+
+
+def c_traitee(o):
+    Etat(o.run).__enter__().verrou.close()
+    lignes, traitees = consignes(o.run)
+    if not traitees < o.n <= len(lignes):
+        raise Invalide("consigne n°%d : %d reçue(s), %d déjà traitée(s)" % (o.n, len(lignes), traitees))
+    (Path(o.run) / "suivi" / "messages.lus").write_text(str(o.n))
+    journal(o.run, "consigne", "Consignes traitées jusqu'au n°%d" % o.n)
+    return 0
+
+
 def c_point(o):
     run = Path(o.run)
     Etat(run).__enter__().verrou.close()
@@ -565,19 +588,13 @@ def c_point(o):
             print("Run en pause depuis le site. Relancer `point` pour attendre la reprise.")
             return 5
         time.sleep(o.pas)
-    lus_p = run / "suivi" / "messages.lus"
-    lus = int(lus_p.read_text()) if lus_p.exists() else 0
-    lignes = []
-    p = run / "suivi" / "messages.jsonl"
-    if p.exists():
-        lignes = [x for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    lignes, traitees = consignes(run)
     nouveaux = []
-    for x in lignes[lus:]:
+    for n, x in enumerate(lignes[traitees:], traitees + 1):
         try:
-            nouveaux.append(json.loads(x))
-        except ValueError:
+            nouveaux.append(dict(json.loads(x), n=n))
+        except (ValueError, TypeError):
             pass
-    lus_p.write_text(str(len(lignes)))
     r = reglages(run)
     print(json.dumps({"modeles": r["modeles"], "autonomie": r["autonomie"], "consignes": nouveaux},
                      ensure_ascii=False, indent=1))
@@ -656,6 +673,7 @@ def analyser(argv):
     p = s.add_parser("attendre"); p.add_argument("run"); p.add_argument("id")
     p.add_argument("--delai-min", type=float, default=None); p.add_argument("--pas", type=float, default=2.0)
     p.set_defaults(f=c_attendre)
+    p = s.add_parser("traitee"); p.add_argument("run"); p.add_argument("n", type=int); p.set_defaults(f=c_traitee)
     p = s.add_parser("point"); p.add_argument("run"); p.add_argument("--attente", type=float, default=540.0)
     p.add_argument("--pas", type=float, default=2.0); p.set_defaults(f=c_point)
     return a.parse_args(argv)
